@@ -1,0 +1,24 @@
+openapi: 3.1.0
+info:
+  title: Fraud Model Service (internal) - HTTP endpoints
+  version: 1.1.0
+  description: >
+    Scoring is not a REST endpoint: scoring-service calls the score_transaction MCP tool at
+    POST /mcp (see contracts/mcp/model-service.tools.v1.json). This file only covers the plain
+    HTTP health endpoint used by Compose/orchestrator health checks.
+servers:
+  - url: http://localhost:8090
+paths:
+  /health:
+    get:
+      operationId: health
+      responses:
+        '200':
+          description: Service status and loaded model version.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [UP, DEGRADED] }
+                  model_version: { type: [string, 'null'] }

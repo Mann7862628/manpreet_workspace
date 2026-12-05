@@ -1,0 +1,21 @@
+# Training run config. One file per run; commit configs used for production models.
+# Default (confirm): all values are starting points for the data science team.
+seed: 42
+data:
+  source: synthetic          # TODO: switch to labelled data (cases.labels joined with transactions)
+  snapshot_id: synthetic-v1  # identifies the exact data used; logged with the run
+  n_rows: 50000
+  fraud_rate: 0.02
+split:
+  test_size: 0.2
+model:
+  learning_rate: 0.1
+  max_iter: 300
+  max_leaf_nodes: 31
+  l2_regularization: 0.0
+evaluation:
+  threshold: 0.5             # threshold at which precision/recall are reported
+output_dir: artifacts
+mlflow:
+  experiment: fraud-model
+  registered_model_name: fraud-model

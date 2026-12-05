@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fraud-detection/contracts/events/risk-decision.v1.schema.json",
+  "title": "RiskDecisionEvent v1",
+  "description": "Payload on topic risk.decisions, published by scoring-service for every assessment.",
+  "type": "object",
+  "required": ["schemaVersion", "assessmentId", "transactionId", "externalId", "accountId", "ruleScore", "finalScore", "decision", "reasons", "modelVersion", "rulesetVersion", "modelFallback", "createdAt"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "assessmentId": { "type": "string", "format": "uuid" },
+    "transactionId": { "type": "string", "format": "uuid" },
+    "externalId": { "type": "string" },
+    "accountId": { "type": "string" },
+    "amount": { "type": "string", "pattern": "^\\d{1,15}(\\.\\d{1,4})?$" },
+    "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+    "ruleScore": { "type": "number", "minimum": 0, "maximum": 1 },
+    "modelScore": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+    "finalScore": { "type": "number", "minimum": 0, "maximum": 1 },
+    "decision": { "enum": ["APPROVE", "REVIEW", "DECLINE"] },
+    "reasons": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z0-9_]+$" } },
+    "modelVersion": { "type": "string" },
+    "rulesetVersion": { "type": "string" },
+    "modelFallback": { "type": "boolean", "description": "true when the model was unavailable and the decision is rules-only" },
+    "createdAt": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

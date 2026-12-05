@@ -1,0 +1,81 @@
+openapi: 3.1.0
+info:
+  title: Fraud Scoring API
+  version: 1.0.0
+  description: >
+    Synchronous scoring API exposed by scoring-service. Upstream systems call it before
+    approving a payment. Breaking changes require a new version (/api/v2).
+servers:
+  - url: http://localhost:8082
+paths:
+  /api/v1/score:
+    post:
+      operationId: scoreTransaction
+      summary: Score a transaction and return a decision.
+      description: >
+        Idempotent on externalId: scoring the same externalId again returns the stored assessment.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ScoreRequest' }
+      responses:
+        '200':
+          description: Assessment produced (or previously produced for this externalId).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScoreResponse' }
+        '400':
+          description: Invalid request.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetail' }
+components:
+  schemas:
+    ScoreRequest:
+      type: object
+      required: [externalId, accountId, amount, currency, channel, occurredAt]
+      properties:
+        externalId: { type: string, maxLength: 100 }
+        accountId: { type: string, maxLength: 100 }
+        merchantId: { type: string, maxLength: 100 }
+        amount:
+          type: string
+          pattern: '^\d{1,15}(\.\d{1,4})?$'
+          description: Decimal amount as a string (never a float).
+        currency: { type: string, pattern: '^[A-Z]{3}$', description: ISO 4217 }
+        channel: { $ref: '#/components/schemas/Channel' }
+        deviceId: { type: string, maxLength: 200 }
+        ipAddress: { type: string, maxLength: 45 }
+        country: { type: string, pattern: '^[A-Z]{2}$', description: ISO 3166-1 alpha-2 }
+        occurredAt: { type: string, format: date-time, description: UTC }
+    ScoreResponse:
+      type: object
+      required: [assessmentId, transactionId, finalScore, decision, reasons, modelVersion, rulesetVersion]
+      properties:
+        assessmentId: { type: string, format: uuid }
+        transactionId: { type: string, format: uuid }
+        externalId: { type: string }
+        ruleScore: { type: number, minimum: 0, maximum: 1 }
+        modelScore: { type: [number, 'null'], minimum: 0, maximum: 1, description: null when model was unavailable }
+        finalScore: { type: number, minimum: 0, maximum: 1 }
+        decision: { $ref: '#/components/schemas/Decision' }
+        reasons: { type: array, items: { type: string, description: UPPER_SNAKE_CASE reason code } }
+        modelVersion: { type: string, description: "'rules-only' when the model fallback was used" }
+        rulesetVersion: { type: string }
+        latencyMs: { type: integer }
+    Channel:
+      type: string
+      enum: [WEB, MOBILE, POS, OTHER]
+    Decision:
+      type: string
+      enum: [APPROVE, REVIEW, DECLINE]
+    ProblemDetail:
+      type: object
+      description: RFC 9457 problem details.
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        errors: { type: object, additionalProperties: { type: string } }

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fraud-detection/contracts/events/transaction.v1.schema.json",
+  "title": "TransactionEvent v1",
+  "description": "Payload on topics transactions.raw (receivedAt null, ipAddress as sent) and transactions.enriched (receivedAt set, normalised, ipAddress masked). Never contains card numbers or CVV.",
+  "type": "object",
+  "required": ["schemaVersion", "transactionId", "externalId", "accountId", "amount", "currency", "channel", "occurredAt"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "transactionId": { "type": "string", "format": "uuid" },
+    "externalId": { "type": "string", "maxLength": 100 },
+    "accountId": { "type": "string", "maxLength": 100 },
+    "merchantId": { "type": ["string", "null"], "maxLength": 100 },
+    "amount": { "type": "string", "pattern": "^\\d{1,15}(\\.\\d{1,4})?$" },
+    "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+    "channel": { "enum": ["WEB", "MOBILE", "POS", "OTHER"] },
+    "deviceId": { "type": ["string", "null"] },
+    "ipAddress": { "type": ["string", "null"] },
+    "country": { "type": ["string", "null"], "pattern": "^[A-Z]{2}$" },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "receivedAt": { "type": ["string", "null"], "format": "date-time" }
+  },
+  "additionalProperties": false
+}

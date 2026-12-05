@@ -1,0 +1,66 @@
+server:
+  port: ${SCORING_PORT:8082}
+
+spring:
+  application:
+    name: scoring-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/scoring
+    username: ${DB_USER:fraud}
+    password: ${DB_PASSWORD:fraud_local_only}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 50ms
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      acks: all
+      properties:
+        spring.json.add.type.headers: false
+        enable.idempotence: true
+    consumer:
+      group-id: scoring-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+        spring.json.value.default.type: com.example.fraud.common.event.TransactionEvent
+        spring.json.use.type.headers: false
+        spring.json.trusted.packages: com.example.fraud.common.event
+
+# Default (confirm): every value below is a placeholder until the owner signs off (CLAUDE.md).
+fraud:
+  scoring:
+    thresholds:
+      review: 0.50
+      decline: 0.85
+    weights:
+      rules: 0.4
+      model: 0.6
+    model-service:
+      url: ${MODEL_SERVICE_URL:http://localhost:8090}
+      mcp-endpoint: /mcp
+      connect-timeout: 50ms
+      request-timeout: 100ms
+      init-timeout: 1s
+    features:
+      short-window: 1h
+      long-window: 24h
+      device-memory: 90d
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

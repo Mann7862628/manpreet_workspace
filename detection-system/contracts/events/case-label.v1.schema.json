@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fraud-detection/contracts/events/case-label.v1.schema.json",
+  "title": "CaseLabelEvent v1",
+  "description": "Payload on topic cases.labels, published by case-service when a label is recorded. Consumed by ml/ to build training sets.",
+  "type": "object",
+  "required": ["schemaVersion", "transactionId", "label", "source", "labelledAt"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "transactionId": { "type": "string", "format": "uuid" },
+    "caseId": { "type": ["string", "null"], "format": "uuid" },
+    "label": { "enum": ["FRAUD", "LEGIT"] },
+    "source": { "enum": ["ANALYST", "CHARGEBACK", "CUSTOMER"] },
+    "labelledAt": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}
