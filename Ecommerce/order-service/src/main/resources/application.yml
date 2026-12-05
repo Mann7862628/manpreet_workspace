@@ -1,11 +1,11 @@
 server:
-  port: 8083
+  port: 8082
 
 spring:
   application:
-    name: inventory-service
+    name: order-service
   datasource:
-    url: jdbc:mysql://localhost:3306/inventory_db
+    url: jdbc:mysql://localhost:${MYSQL_PORT:3307}/order_db
     username: ${MYSQL_USER:root}
     password: ${MYSQL_ROOT_PASSWORD:root}
   jpa:
@@ -18,11 +18,11 @@ app:
     # Dev-only fallback. Set JWT_SECRET (same value in every service) outside local dev.
     secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
     issuer: ecommerce-auth
-  security:
-    # Catalogue is readable without logging in. Writes are still protected by @PreAuthorize.
-    public-paths:
-      - /api/v1/products/**
-      - /api/v1/categories/**
+    service-token-ttl: 5m
+  services:
+    inventory-url: http://localhost:8083
+    audit-url: http://localhost:8084
+    analytics-url: http://localhost:8085
 
 management:
   endpoints:

@@ -5,7 +5,7 @@ spring:
   application:
     name: audit-service
   mongodb:
-    uri: ${MONGODB_URI:mongodb://localhost:27017/audit_db}
+    uri: ${MONGODB_URI:mongodb://localhost:${MONGO_PORT:27018}/audit_db}
   data:
     mongodb:
       auto-index-creation: true

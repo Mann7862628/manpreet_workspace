@@ -5,7 +5,7 @@ spring:
   application:
     name: analytics-service
   mongodb:
-    uri: ${MONGODB_URI:mongodb://localhost:27017/analytics_db}
+    uri: ${MONGODB_URI:mongodb://localhost:${MONGO_PORT:27018}/analytics_db}
   data:
     mongodb:
       auto-index-creation: true
