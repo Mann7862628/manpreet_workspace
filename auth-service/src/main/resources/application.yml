@@ -1,0 +1,37 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: auth-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/auth_db
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_ROOT_PASSWORD:root}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none   # schema is owned by Flyway (src/main/resources/db/migration)
+
+app:
+  jwt:
+    # Dev-only fallback. Set JWT_SECRET (same value in every service) outside local dev.
+    secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+    issuer: ecommerce-auth
+    access-token-ttl: 15m
+    refresh-token-ttl: 7d
+    service-token-ttl: 5m
+  security:
+    public-paths:
+      - /api/v1/auth/**
+  login:
+    max-failed-attempts: 5
+    lockout-window: 15m
+  services:
+    audit-url: http://localhost:8084
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

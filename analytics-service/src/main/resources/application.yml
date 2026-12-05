@@ -1,0 +1,25 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: analytics-service
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/analytics_db}
+  data:
+    mongodb:
+      auto-index-creation: true
+      representation:
+        big-decimal: decimal128   # store money as Decimal128 so $inc works and nothing is rounded
+
+app:
+  jwt:
+    # Dev-only fallback. Set JWT_SECRET (same value in every service) outside local dev.
+    secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+    issuer: ecommerce-auth
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
